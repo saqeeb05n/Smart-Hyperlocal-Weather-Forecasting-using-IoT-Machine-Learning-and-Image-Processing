@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hyper-Local Weather Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050816;
+      --card: #0f172a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.25);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at top, #1d293b 0, #020617 50%);
+      color: var(--text);
+      padding: 16px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.7rem;
+      margin-bottom: 0.25rem;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(145deg, #020617, #020617);
+      border-radius: 18px;
+      padding: 16px 18px;
+      border: 1px solid #1e293b;
+      box-shadow: 0 15px 40px rgba(15, 23, 42, 0.8);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .metric-pill {
+      flex: 1 1 120px;
+      min-width: 120px;
+      background: #020617;
+      border-radius: 12px;
+      border: 1px solid #1f2937;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .metric-value {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .metric-value.small {
+      font-size: 1rem;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .gauge-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    @media (max-width: 600px) {
+      .gauge-row {
+        flex-direction: column;
+      }
+    }
+    .gauge {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .gauge-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) 0deg, var(--accent) 0deg, #020617 0deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #0f172a;
+      position: relative;
+    }
+    .gauge-inner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+    .gauge-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      margin-top: 8px;
+      max-height: 300px;
+      overflow: auto;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    thead {
+      background: #020617;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #111827;
+      text-align: left;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) td {
+      background: #020617;
+    }
+
+    .image-box {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #1f2937;
+      background: #020617;
+      margin-top: 10px;
+    }
+    .image-box img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      max-height: 260px;
+    }
+    .image-caption {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 4px;
+    }
+    .status-flex {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Hyper-Local Weather Station</h1>
+    <div class="subtitle">Real-time IoT + AI predictions (ESP32 + ESP32-CAM)</div>
+
+    <div class="grid">
+      <!-- LEFT: metrics + table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Current Conditions</div>
+            <div class="card-sub" id="last-ts">Waiting for data...</div>
+          </div>
+          <div class="status-flex">
+            <span class="status-dot"></span>
+            <span id="status-text">Connected</span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-pill">
+            <div class="metric-label">Temperature (°C)</div>
+            <div class="metric-value" id="m-temp">--</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">Humidity (%)</div>
+            <div class="metric-value" id="m-hum">--</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">Pressure (hPa)</div>
+            <div class="metric-value" id="m-press">--</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">Rain / LDR</div>
+            <div class="metric-value small" id="m-rain">--</div>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top: 8px;">
+          <div class="card-title">Next 3 Hours Forecast</div>
+          <span class="badge">LSTM-based</span>
+        </div>
+
+        <div class="gauge-row" id="forecast-row">
+          <!-- JS fills these -->
+        </div>
+
+        <div class="card-header" style="margin-top: 10px;">
+          <div class="card-title">Last 10 Records</div>
+          <div class="card-sub">Sensor snapshots (latest first)</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Temp (°C)</th>
+                <th>Hum (%)</th>
+                <th>Press</th>
+                <th>LDR</th>
+                <th>Rain</th>
+                <th>Cloud</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RIGHT: cloud image -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Latest Cloud Snapshot</div>
+            <div class="card-sub">From ESP32-CAM</div>
+          </div>
+        </div>
+
+        <div class="image-box" id="img-box">
+          <div style="padding:20px;text-align:center;color:var(--muted);" id="img-placeholder">
+            Waiting for first cloud image...
+          </div>
+        </div>
+        <div class="image-caption" id="img-caption" style="display:none;">
+          <span id="img-info"></span>
+          <span id="img-time"></span>
+        </div>
+
+        <div class="status-bar">
+          <span>Backend: <span id="backend-status">/latest OK</span></span>
+          <span>Updated: <span id="updated-at">--</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setGaugeAngle(el, pct) {
+      const angle = Math.max(0, Math.min(100, pct)) * 3.6;
+      el.style.background = `conic-gradient(var(--accent) 0deg ${angle}deg, #020617 ${angle}deg 360deg)`;
+    }
+
+    function buildForecastGauges(predictions) {
+      const row = document.getElementById("forecast-row");
+      row.innerHTML = "";
+      if (!predictions || predictions.length === 0) {
+        row.innerHTML = "<div style='font-size:0.85rem;color:var(--muted);'>Waiting for enough history to build forecast...</div>";
+        return;
+      }
+
+      predictions.sort((a, b) => (a.horizon_hours || 0) - (b.horizon_hours || 0));
+
+      predictions.forEach(pred => {
+        const rain = (pred.rain_probability || pred.rain_prob || 0) * 100;
+        const temp = pred.predicted_temp || pred.temp || 0;
+
+        const wrap = document.createElement("div");
+        wrap.className = "gauge";
+
+        const circle = document.createElement("div");
+        circle.className = "gauge-circle";
+        const inner = document.createElement("div");
+        inner.className = "gauge-inner";
+        inner.textContent = rain.toFixed(0) + "%";
+        circle.appendChild(inner);
+        setGaugeAngle(circle, rain);
+
+        const text = document.createElement("div");
+        const lbl = document.createElement("div");
+        lbl.className = "gauge-label";
+        lbl.textContent = `Rain in ${pred.horizon_hours}h`;
+        const val = document.createElement("div");
+        val.style.fontSize = "0.9rem";
+        val.textContent = `Temp ≈ ${temp.toFixed(1)} °C`;
+        text.appendChild(lbl);
+        text.appendChild(val);
+
+        wrap.appendChild(circle);
+        wrap.appendChild(text);
+        row.appendChild(wrap);
+      });
+    }
+
+    function updateUI(data) {
+      const last = data.last_sensor;
+      const preds = data.predictions;
+      const lastImage = data.last_image;
+      const last10 = data.last10 || [];
+
+      const lastTsEl = document.getElementById("last-ts");
+      const mTemp = document.getElementById("m-temp");
+      const mHum = document.getElementById("m-hum");
+      const mPress = document.getElementById("m-press");
+      const mRain = document.getElementById("m-rain");
+
+      if (!last) {
+        lastTsEl.textContent = "No sensor data yet.";
+      } else {
+        lastTsEl.textContent = new Date(last.ts).toLocaleString();
+        mTemp.textContent = (last.tempC ?? "--");
+        mHum.textContent = (last.humidity ?? "--");
+        mPress.textContent = (last.pressure ?? "--");
+        mRain.textContent = `Rain: ${last.rain ?? "--"} | LDR: ${last.ldr ?? "--"}`;
+      }
+
+      // table
+      const tbody = document.getElementById("tbl-body");
+      tbody.innerHTML = "";
+      last10.forEach(row => {
+        const tr = document.createElement("tr");
+        const tds = [
+          new Date(row.ts).toLocaleTimeString(),
+          row.tempC,
+          row.humidity,
+          row.pressure,
+          row.ldr,
+          row.rain,
+          row.cloudcover
+        ];
+        tds.forEach(val => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      // predictions
+      buildForecastGauges(preds);
+
+      // image
+      const imgBox = document.getElementById("img-box");
+      const imgPlaceholder = document.getElementById("img-placeholder");
+      const imgCaption = document.getElementById("img-caption");
+      const imgInfo = document.getElementById("img-info");
+      const imgTime = document.getElementById("img-time");
+
+      if (!lastImage) {
+        imgBox.innerHTML = "";
+        imgBox.appendChild(imgPlaceholder);
+        imgPlaceholder.style.display = "block";
+        imgCaption.style.display = "none";
+      } else {
+        imgPlaceholder.style.display = "none";
+        imgBox.innerHTML = `<img src="/uploads/${lastImage.filename}" alt="Cloud image" />`;
+        imgCaption.style.display = "flex";
+        imgInfo.textContent = `${lastImage.cloud_type || "Cloud"} (${(lastImage.confidence * 100).toFixed(1)}%)`;
+        imgTime.textContent = new Date(lastImage.ts).toLocaleString();
+      }
+
+      document.getElementById("updated-at").textContent = new Date().toLocaleTimeString();
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch("/latest");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        updateUI(data);
+        document.getElementById("backend-status").textContent = "/latest OK";
+      } catch (e) {
+        console.error(e);
+        document.getElementById("backend-status").textContent = "Error";
+        document.getElementById("status-text").textContent = "Backend unreachable";
+      }
+    }
+
+    poll();
+    setInterval(poll, 30000);
+  </script>
+</body>
+</html>
