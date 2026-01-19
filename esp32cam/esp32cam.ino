@@ -35,8 +35,8 @@
 const char* WIFI_SSID     = "Samsung S23";   // <<-- change
 const char* WIFI_PASSWORD = "12341234";      // <<-- change
 
-const char* BOT_TOKEN = "6306043397:AAFeiAl85VPiiW74Ts7-IqMbzGCue3tBxr4";    // <<-- change
-const char* CHAT_ID   = "664017632";      // <<-- change
+const char* BOT_TOKEN = "";    // <<-- change
+const char* CHAT_ID   = "";      // <<-- change
 
 // -------- Config storage --------
 Preferences prefs;
