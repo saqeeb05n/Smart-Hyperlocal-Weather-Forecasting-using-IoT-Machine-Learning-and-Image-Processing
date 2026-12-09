@@ -65,17 +65,13 @@ Start the web server:
 
 python app.py
 
-🌐 UI Screenshots
-
-(Add your own screenshots here under /static/images and reference them:)
+🌐 UI 
 
 📋 Dashboard
 
 🌦 Current Weather
 
 📈 Forecast Graph
-
-Replace these with your actual project UI images.
 
 🤖 Machine Learning
 
