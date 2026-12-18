@@ -15,8 +15,8 @@
 #include <Preferences.h>
 
 // ---------------- WiFi & Telegram ----------------
-const char* WIFI_SSID     = "Samsung S23";   // <<-- change
-const char* WIFI_PASSWORD = "12341234";      // <<-- change
+const char* WIFI_SSID     = "WiFi";   // <<-- change
+const char* WIFI_PASSWORD = "12345678";      // <<-- change
 
 const char* BOT_TOKEN = "";    // <<-- change
 const char* CHAT_ID   = "";      // <<-- change
